@@ -50,6 +50,21 @@
     <h2 class="text-lg font-bold mb-3">ボード</h2>
     <ol id="board" class="grid grid-cols-2 gap-4"></ol>
   </section>
+  <dialog id="hint" class="m-auto w-[min(28rem,calc(100%-2rem))] rounded-lg p-4 backdrop:bg-black/50">
+    <img id="hintImg" alt="" class="w-full rounded">
+    <h2 class="mt-3 font-bold">写真アプリで探す</h2>
+    <p class="text-sm text-stone-600">写真アプリの「検索」にこの日付を入れると、元の写真が見つかります。</p>
+    <div class="mt-2 flex items-center gap-2">
+      <p id="hintWord" class="text-lg font-bold"></p>
+      <button id="hintCopy" class="min-h-11 px-3 rounded-full border border-stone-900"></button>
+    </div>
+    <p id="hintTime" class="text-sm text-stone-600"></p>
+    <a id="hintMap" target="_blank" class="inline-block min-h-11 leading-[44px] underline">撮った場所を地図で見る</a>
+    <form method="dialog"><button class="mt-2 min-h-11 px-4 rounded-full bg-stone-900 text-white">閉じる</button></form>
+  </dialog>
+  <footer class="pt-4 text-sm text-stone-600">
+    <a href="./terms.html" class="inline-block min-h-11 leading-[44px] underline">利用規約・プライバシーポリシー</a>
+  </footer>
 </main>
 <script type="module" src="/src/main.ts"></script>
 </body>

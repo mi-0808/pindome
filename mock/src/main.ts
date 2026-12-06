@@ -142,8 +142,9 @@ async function render() {
     const li = document.createElement('li')
     li.className = 'relative bg-white p-2 pb-3 shadow-md'
     li.style.rotate = `${((i % 3) - 1) * 2}deg`
-    li.innerHTML = '<span class="absolute -top-2 left-1/2 -translate-x-1/2 size-4 rounded-full bg-red-600 shadow"></span><img class="w-full" alt=""><p class="mt-2 text-sm text-stone-600"></p><p class="text-sm"></p><p class="text-base"></p>'
+    li.innerHTML = '<span class="absolute -top-2 left-1/2 -translate-x-1/2 size-4 rounded-full bg-red-600 shadow"></span><button class="block w-full" aria-label="写真アプリで探す手がかりを見る"><img class="w-full" alt=""></button><p class="mt-2 text-sm text-stone-600"></p><p class="text-sm"></p><p class="text-base"></p>'
     li.querySelector('img')!.src = q.img
+    li.querySelector('button')!.onclick = () => showHint(q)
     const [meta, quiz, memo] = li.querySelectorAll('p')
     meta.textContent = `${q.date ? new Date(q.date).toLocaleDateString('ja-JP') : '日付不明'}　いつ${q.pinned!.whenOk ? '○' : '×'}`
     quiz.textContent = [q.pinned!.where, q.pinned!.who, q.pinned!.what].filter(Boolean).join(' / ')
@@ -151,4 +152,20 @@ async function render() {
     return li
   }))
 }
+
+// --- 写真アプリで探す手がかり（Web からは写真アプリの特定の写真を開けないため） ---
+function showHint(q: Photo) {
+  const word = q.date ? new Date(q.date).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' }) : ''
+  $<HTMLImageElement>('hintImg').src = q.img
+  $('hintWord').textContent = word || '撮影日のデータがありません'
+  $('hintTime').textContent = q.date ? `撮影時刻 ${new Date(q.date).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })}` : ''
+  $('hintCopy').hidden = !word
+  $('hintCopy').textContent = 'コピー'
+  $('hintCopy').onclick = async () => { await navigator.clipboard.writeText(word); $('hintCopy').textContent = 'コピーしました' }
+  const map = $<HTMLAnchorElement>('hintMap')
+  map.hidden = q.lat == null
+  if (q.lat != null) map.href = `https://maps.apple.com/?ll=${q.lat},${q.lng}&q=${encodeURIComponent('ここで撮影')}`
+  $<HTMLDialogElement>('hint').showModal()
+}
+
 render()
