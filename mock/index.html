@@ -7,36 +7,47 @@
 <title>ピンどめ（モック）</title>
 </head>
 <body class="bg-amber-100 text-stone-900 min-h-dvh">
-<main class="max-w-md mx-auto p-4 space-y-4">
-  <h1 class="text-2xl font-bold">ピンどめ</h1>
-
-  <section id="pick" class="space-y-2">
-    <p>今日の1枚を選んでください</p>
-    <label class="inline-flex items-center justify-center min-h-11 px-4 rounded-full bg-stone-900 text-white cursor-pointer focus-within:ring-4">
-      写真を選ぶ<input id="file" type="file" accept="image/*" class="sr-only">
+<main class="max-w-md mx-auto p-4 space-y-6">
+  <header class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold">ピンどめ</h1>
+    <label class="inline-flex items-center min-h-11 px-4 rounded-full border border-stone-900 cursor-pointer focus-within:ring-4">
+      写真を追加<input id="add" type="file" accept="image/*" multiple class="sr-only">
     </label>
+  </header>
+  <p id="stock" class="text-sm text-stone-600"></p>
+
+  <section id="empty" hidden class="p-4 rounded-lg bg-white space-y-2">
+    <p class="font-bold">最初に写真をまとめて選んでください</p>
+    <p>写真アプリのアルバムから、1年分などをまとめて選ぶのがおすすめです。その中から毎日1枚が出題されます。</p>
   </section>
 
-  <section id="quiz" class="hidden space-y-3">
+  <section id="done" hidden class="p-4 rounded-lg bg-white">今日の1枚はピンどめ済みです。また明日。</section>
+
+  <section id="quiz" hidden class="space-y-4">
+    <h2 class="text-lg font-bold">今日の1枚</h2>
     <div class="relative overflow-hidden rounded-lg">
       <img id="photo" alt="今日の写真" class="w-full">
       <div id="cover" class="absolute inset-0 bg-stone-800 transition-[clip-path] duration-700 motion-reduce:transition-none"></div>
     </div>
-    <form id="guess" class="space-y-2">
-      <label class="block">どこ？<input name="where" class="block w-full min-h-11 px-3 rounded border border-stone-400 bg-white"></label>
-      <label class="block">いつ？<input name="when" type="month" class="block w-full min-h-11 px-3 rounded border border-stone-400 bg-white"></label>
-      <label class="block">何があった？<input name="what" class="block w-full min-h-11 px-3 rounded border border-stone-400 bg-white"></label>
+    <form id="guess" class="space-y-4">
+      <fieldset>
+        <legend class="font-bold">いつ？</legend>
+        <div id="whenChoices" class="grid grid-cols-2 gap-2 mt-1"></div>
+      </fieldset>
+      <label class="block font-bold">どこで？<input name="where" class="block w-full min-h-11 px-3 rounded border border-stone-400 bg-white font-normal"></label>
+      <label class="block font-bold">誰と？<input name="who" class="block w-full min-h-11 px-3 rounded border border-stone-400 bg-white font-normal"></label>
+      <label class="block font-bold">何を？<input name="what" class="block w-full min-h-11 px-3 rounded border border-stone-400 bg-white font-normal"></label>
       <button class="min-h-11 px-4 rounded-full bg-stone-900 text-white">答え合わせ</button>
     </form>
-    <div id="answer" class="hidden space-y-2">
-      <p id="result" class="p-3 rounded bg-white"></p>
-      <label class="block">一言メモ<textarea id="memo" rows="2" class="block w-full px-3 py-2 rounded border border-stone-400 bg-white"></textarea></label>
+    <div id="answer" hidden class="space-y-3">
+      <dl id="result" class="p-3 rounded bg-white grid grid-cols-[auto_1fr] gap-x-3 gap-y-1"></dl>
+      <label class="block font-bold">一言メモ<textarea id="memo" rows="2" class="block w-full px-3 py-2 rounded border border-stone-400 bg-white font-normal"></textarea></label>
       <button id="pin" class="min-h-11 px-4 rounded-full bg-red-700 text-white">ボードにピンどめ</button>
     </div>
   </section>
 
   <section>
-    <h2 class="text-lg font-bold mb-2">ボード</h2>
+    <h2 class="text-lg font-bold mb-3">ボード</h2>
     <ol id="board" class="grid grid-cols-2 gap-4"></ol>
   </section>
 </main>
