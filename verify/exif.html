@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- 検証用（AI 作成）。応募版 app/ にコピーしないこと -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXIF 検証</title>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7/dist/full.umd.js"></script>
+<style>
+  body { font: 16px/1.5 -apple-system, sans-serif; margin: 16px; }
+  input, button { font-size: 16px; min-height: 44px; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin: 12px 0; }
+  .ok { color: #0a7d2c; } .ng { color: #c00; }
+  img { max-width: 100%; max-height: 200px; }
+  pre { white-space: pre-wrap; font-size: 14px; background: #f5f5f5; padding: 8px; }
+</style>
+</head>
+<body>
+<h1>写真の EXIF が取れるか</h1>
+<p>選び方ごとに結果が変わるので、両方試してください。</p>
+<label>① 写真を選ぶ（accept=image/*）<br><input type="file" accept="image/*" multiple id="a"></label><br><br>
+<label>② ファイルとして選ぶ（accept なし）<br><input type="file" multiple id="b"></label>
+<div id="out"></div>
+<script>
+const out = document.getElementById('out');
+const mark = (v) => v != null ? `<span class="ok">取れた: ${v}</span>` : '<span class="ng">取れない</span>';
+
+async function check(file, how) {
+  let tags = null, err = '';
+  try { tags = await exifr.parse(file, { gps: true, tiff: true, exif: true }); }
+  catch (e) { err = e.message; }
+  const date = tags?.DateTimeOriginal ?? tags?.CreateDate;
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <img src="${URL.createObjectURL(file)}" alt="">
+    <div>選び方: ${how}</div>
+    <div>ファイル: ${file.name} / ${file.type || '不明'} / ${(file.size / 1024).toFixed(0)}KB</div>
+    <div>撮影日: ${mark(date?.toLocaleString?.('ja-JP'))}</div>
+    <div>位置: ${mark(tags?.latitude != null ? `${tags.latitude.toFixed(5)}, ${tags.longitude.toFixed(5)}` : null)}</div>
+    <div>機種: ${mark(tags?.Model)}</div>
+    <div>lastModified: ${new Date(file.lastModified).toLocaleString('ja-JP')}</div>
+    ${err ? `<div class="ng">エラー: ${err}</div>` : ''}
+    <details><summary>全タグ</summary><pre></pre></details>`;
+  card.querySelector('pre').textContent = JSON.stringify(tags, null, 1);
+  out.prepend(card);
+}
+
+for (const [id, how] of [['a', '① 写真'], ['b', '② ファイル']])
+  document.getElementById(id).onchange = (e) => [...e.target.files].forEach(f => check(f, how));
+</script>
+</body>
+</html>
